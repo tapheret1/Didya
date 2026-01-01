@@ -1,0 +1,95 @@
+# ═══════════════════════════════════════════
+# Didya App — .gitignore
+# ═══════════════════════════════════════════
+
+# ── OS & Editor ──
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+.atom/
+.history
+
+# ── Flutter / Dart ──
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.packages
+.pub-cache/
+.pub/
+/build/
+/coverage/
+pubspec.lock
+
+# ── Android ──
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/.gradle/
+/android/local.properties
+/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+*.apk
+*.aab
+/android/key.properties
+/android/app/*.jks
+/android/app/*.keystore
+
+# ── iOS ──
+/ios/Pods/
+/ios/.symlinks/
+/ios/Flutter/Flutter.framework
+/ios/Flutter/Flutter.podspec
+/ios/Runner/GeneratedPluginRegistrant.*
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/flutter_export_environment.sh
+
+# ── Build artifacts ──
+*.class
+*.log
+*.pyc
+.build/
+.buildlog/
+.svn/
+.swiftpm/
+migrate_working_dir/
+app.*.symbols
+app.*.map.json
+
+# ── Temp & generated ──
+tmp_*
+*.tmp
+*.bak
+
+# ── AI Agent config (local only) ──
+.agent/
+.gemini/
+
+# ── Environment & secrets ──
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── Firebase (keep rules, ignore generated) ──
+firebase-debug.log
+firebase-debug.*.log
+.firebase/
+google-services.json
+lib/firebase_options.dart
+
+# Project-specific Firebase and signing configuration
+.firebaserc
+GoogleService-Info.plist
+*.jks
+*.keystore
+*.p12
+*.pfx
