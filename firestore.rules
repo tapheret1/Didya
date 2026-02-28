@@ -1,0 +1,207 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // NOTE: No wildcard rule — each collection has explicit rules below.
+    
+    // ============================================
+    // RATE LIMITS: Server-only (Admin SDK)
+    // C-02 FIX: Explicit deny prevents accidental exposure
+    // ============================================
+    match /_rateLimits/{uid} {
+      allow read, write: if false;
+    }
+    
+    // ============================================
+    // HELPER FUNCTIONS
+    // ============================================
+    
+    // Check if two users are friends
+    function areFriends(userA, userB) {
+      return exists(/databases/$(database)/documents/friends/$(userA)/items/$(userB));
+    }
+    
+    // Only allow specific fields in an update
+    function onlyUpdates(allowedFields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedFields);
+    }
+
+    function isDoneTransition() {
+      return resource.data.status in ['pending', 'buzzed']
+             && request.resource.data.status == 'done'
+             && request.resource.data.proof is map
+             && request.resource.data.proof.keys().hasOnly(['photoUrl', 'capturedAt'])
+             && request.resource.data.proof.photoUrl is string
+             && request.resource.data.proof.photoUrl.size() > 0
+             && request.resource.data.proof.photoUrl.size() <= 4096
+             && request.resource.data.proof.capturedAt is timestamp
+             && request.resource.data.isVideoProof is bool;
+    }
+
+    function isRejectTransition() {
+      return resource.data.status in ['pending', 'buzzed']
+             && request.resource.data.status == 'rejected'
+             && request.resource.data.rejectReason is string
+             && request.resource.data.rejectReason in ['busy', 'done', 'reject']
+             && request.resource.data.rejectReason.size() <= 20
+             && request.resource.data.rejectedAt is timestamp;
+    }
+
+    function isExpireTransition() {
+      return resource.data.status in ['pending', 'buzzed']
+             && request.resource.data.status == 'expired'
+             && request.resource.data.expiredAt is timestamp
+             && resource.data.deadline is timestamp
+             && resource.data.deadline <= request.time;
+    }
+    
+    // ============================================
+    // USERS: Owner reads/writes own profile
+    // ============================================
+    match /users/{uid} {
+      // Only owner can read their own profile
+      allow read: if request.auth.uid == uid;
+      
+      // Only owner can create their own profile
+      // C-01: Block privilege fields even during creation
+      allow create: if request.auth.uid == uid
+                    && !request.resource.data.keys().hasAny(
+                         ['isPremium', 'premiumExpiresAt', 'purchaseToken']);
+      
+      // Owner can only update whitelisted fields
+      // isPremium, premiumExpiresAt, streak, purchaseToken are SERVER-ONLY
+      // R-04: Added 'anniversaries' — safe user self-data
+      allow update: if request.auth.uid == uid
+                    && onlyUpdates(['displayName', 'avatarUrl', 'fcmToken', 'phoneNumber', 'email', 'anniversaries']);
+      
+      // No deletes (soft delete if needed)
+      allow delete: if false;
+    }
+
+    // ============================================
+    // STREAKS: Owner can read summary, only server writes
+    // ============================================
+    match /streaks/{uid} {
+      allow read: if request.auth.uid == uid;
+      allow write: if false;
+    }
+    
+    // ============================================
+    // PUBLIC PROFILES: displayName + avatarUrl only (R-02)
+    // Auth'd users can read, only Cloud Function (Admin SDK) can write
+    // ============================================
+    match /publicProfiles/{uid} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    
+    // ============================================
+    // FRIENDS: Owner manages own friend list
+    // ============================================
+    match /friends/{uid}/items/{friendUid} {
+      // Only owner can read their own friend list
+      allow read: if request.auth.uid == uid;
+      
+      // M-01 FIX: Bilateral friendship — you can add to your own list freely,
+      // but adding yourself to someone else's list requires they already have you
+      allow create: if request.auth.uid == uid
+                    || (request.auth.uid == friendUid
+                        && exists(/databases/$(database)/documents/friends/$(friendUid)/items/$(uid)));
+      
+      // Only owner or the friend themselves can update/delete
+      allow update, delete: if request.auth.uid == uid
+                            || request.auth.uid == friendUid;
+    }
+    
+    // ============================================
+    // INVITES: Friend invite codes
+    // ============================================
+    match /invites/{code} {
+      // Auth'd users can read (to accept)
+      allow read: if request.auth != null;
+      
+      // Only auth'd users can create (senderId must match)
+      allow create: if request.auth != null
+                    && request.resource.data.senderUid == request.auth.uid;
+      
+      // Only update usedBy if not already used and not expired (M-03 FIX)
+      allow update: if request.auth != null 
+                    && resource.data.usedBy == null
+                    && request.resource.data.usedBy == request.auth.uid
+                    && resource.data.expiresAt > request.time;
+      
+      // No deletes
+      allow delete: if false;
+    }
+    
+    // ============================================
+    // NOTIFICATIONS: Controlled creation + owner reads
+    // ============================================
+    match /notifications/{notifId} {
+      // User can read their own notifications
+      allow read: if request.auth != null
+                  && resource.data.recipientId == request.auth.uid;
+      
+      // Only the sender themselves can create (prevents forgery)
+      // Must not send notifications to themselves
+      // H-02 FIX: Require sender-recipient friendship to prevent spam
+      // L-06 FIX: Validate notification type + title length
+      allow create: if request.auth != null
+                    && request.resource.data.senderId == request.auth.uid
+                    && request.resource.data.recipientId != request.auth.uid
+                    && areFriends(request.auth.uid, request.resource.data.recipientId)
+                    && request.resource.data.type in [
+                         'new_task', 'task_done', 'task_deleted', 'task_expired',
+                         'task_rejected', 'buzz', 'reaction', 'rating',
+                         'friend_added', 'unfriend', 'deadline_reminder'
+                       ]
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() <= 200;
+      
+      // H-03 FIX: Only recipient can mark as read — no other field changes
+      allow update: if request.auth != null
+                    && resource.data.recipientId == request.auth.uid
+                    && onlyUpdates(['read']);
+      
+      // Only recipient can delete their notifications
+      allow delete: if request.auth != null
+                    && resource.data.recipientId == request.auth.uid;
+    }
+    
+    // ============================================
+    // TASKS: Sender creates, both can read, restricted updates
+    // ============================================
+    match /tasks/{taskId} {
+      // Both sender and recipient can read
+      allow read: if request.auth.uid == resource.data.senderId
+                  || request.auth.uid == resource.data.recipientId;
+      
+      // Only sender can create, must be friends with recipient
+      // M-03 FIX: Validate string fields to prevent injection
+      allow create: if request.auth.uid == request.resource.data.senderId
+                    && request.resource.data.recipientId != null
+                    && request.resource.data.content is string
+                    && request.resource.data.content.size() <= 500
+                    && request.resource.data.senderName is string
+                    && request.resource.data.senderName.size() <= 100
+                    && areFriends(request.auth.uid, request.resource.data.recipientId);
+      
+      // Sender: can update reaction/rating/reviewText, and mark overdue tasks as expired.
+      // Recipient: can mark done/rejected, or expire overdue task.
+      allow update: if (request.auth.uid == resource.data.senderId
+                       && (
+                            onlyUpdates(['reaction', 'rating', 'reviewText'])
+                            || (onlyUpdates(['status', 'expiredAt']) && isExpireTransition())
+                          ))
+                    || (request.auth.uid == resource.data.recipientId
+                       && (
+                            (onlyUpdates(['status', 'proof', 'isVideoProof']) && isDoneTransition())
+                            || (onlyUpdates(['status', 'rejectReason', 'rejectedAt']) && isRejectTransition())
+                            || (onlyUpdates(['status', 'expiredAt']) && isExpireTransition())
+                          ));
+      
+      // Only sender can delete
+      allow delete: if request.auth.uid == resource.data.senderId;
+    }
+  }
+}
