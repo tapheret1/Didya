@@ -1,0 +1,12 @@
+# Release keystore configuration
+# ⚠️ DO NOT commit this file to version control!
+#
+# To create your release keystore, run:
+#   keytool -genkey -v -keystore ~/didya-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias didya
+#
+# Then fill in the values below:
+
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=didya
+storeFile=C:/Users/ADMIN/didya-release.jks
