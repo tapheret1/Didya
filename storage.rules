@@ -1,0 +1,45 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default: deny all
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // ============================================
+    // AVATARS: Public read, owner write
+    // ============================================
+    match /avatars/{uid}/{fileName} {
+      // M-05 FIX: Require auth to prevent unauthenticated scraping
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == uid
+                   && request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // ============================================
+    // PROOFS: Sender + Recipient only
+    // ============================================
+    // Security: Proof files MUST be named "{senderUid}_{recipientUid}_*"
+    // This allows Storage rules to verify read access without Firestore lookups.
+    // The app enforces this naming convention when uploading proofs.
+    match /proofs/{taskId}/{fileName} {
+      // Read: only sender or recipient (UIDs extracted from filename)
+      // New format: {uploaderUid}_{otherUid}_{timestamp}.ext
+      // Legacy format: {recipientUid}_{timestamp}.ext (no second UID)
+      allow read: if request.auth != null
+                   && (fileName.matches(request.auth.uid + '_.*')
+                       || fileName.matches('[^_]+_' + request.auth.uid + '_.*'));
+      
+      // Write: only the proof uploader (sender UID is first segment of filename)
+      allow write: if request.auth != null
+                   && fileName.matches(request.auth.uid + '_.*')
+                   && (
+                        (request.resource.contentType.matches('image/.*')
+                         && request.resource.size < 5 * 1024 * 1024)
+                        || (request.resource.contentType.matches('video/.*')
+                         && request.resource.size < 30 * 1024 * 1024)
+                      );
+    }
+  }
+}
