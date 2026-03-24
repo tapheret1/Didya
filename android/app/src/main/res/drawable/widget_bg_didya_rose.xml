@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Didya Rose: Dark slate with rose pink accent -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#FF1A1B2E" android:centerColor="#FF252640" android:endColor="#FF1A1B2E" android:angle="135" android:type="linear" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="2dp" android:color="#60FF6B8A" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+</layer-list>

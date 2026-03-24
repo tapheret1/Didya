@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neon: Deep indigo → purple -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#FF0D0B3E" android:centerColor="#FF1A1070" android:endColor="#FF3A0F7A" android:angle="135" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="1dp" android:color="#25B388FF" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+</layer-list>
