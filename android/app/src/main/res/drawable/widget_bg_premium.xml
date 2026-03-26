@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Premium Gold: Dark navy -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#FF0D0D1A" android:centerColor="#FF15122E" android:endColor="#FF1A0D28" android:angle="135" android:type="linear" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="1.5dp" android:color="#35DAA520" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+</layer-list>
