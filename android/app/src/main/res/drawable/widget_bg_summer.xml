@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Summer: Warm peach to cream -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#FFFFF3E0" android:centerColor="#FFFFF8E1" android:endColor="#FFE0F7FA" android:angle="135" android:type="linear" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="1.5dp" android:color="#40FF8F00" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</layer-list>
