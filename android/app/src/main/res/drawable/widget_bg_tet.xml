@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tết: Warm cream/gold -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#FFFFF8E1" android:centerColor="#FFFFF3E0" android:endColor="#FFFFECB3" android:angle="135" android:type="linear" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="2dp" android:color="#50D32F2F" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</layer-list>
