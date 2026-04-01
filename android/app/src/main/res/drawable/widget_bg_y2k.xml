@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Y2K: Deep purple -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#FF1A0033" android:centerColor="#FF150030" android:endColor="#FF0D003F" android:angle="150" android:type="linear" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="1.5dp" android:color="#40D500F9" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</layer-list>
