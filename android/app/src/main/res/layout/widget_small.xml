@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Didya Small Widget — Compact premium design -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_small_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="14dp"
+    android:background="@drawable/widget_background">
+
+    <!-- State badge -->
+    <TextView
+        android:id="@+id/widget_state_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="⚡ URGENT"
+        android:textColor="#FFFFFFFF"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.05"
+        android:background="@drawable/badge_background"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="3dp"
+        android:visibility="visible" />
+
+    <!-- Task title -->
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Uống nước"
+        android:textColor="#FFFFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:gravity="center" />
+
+    <!-- Live countdown timer -->
+    <Chronometer
+        android:id="@+id/widget_countdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="#FFFFFFFF"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:fontFamily="monospace"
+        android:format="%s" />
+
+    <!-- Idle emoji -->
+    <TextView
+        android:id="@+id/widget_idle_emoji"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="🎉"
+        android:textSize="24sp"
+        android:visibility="gone" />
+
+    <!-- CTA Button -->
+    <TextView
+        android:id="@+id/widget_cta"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_marginTop="10dp"
+        android:text="Chụp ngay 📸"
+        android:textColor="#FF1A1A2E"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:background="@drawable/cta_button_background" />
+
+</LinearLayout>
