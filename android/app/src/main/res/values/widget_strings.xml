@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget descriptions -->
+    <string name="widget_small_description">Xem task hiện tại và countdown</string>
+    <string name="widget_medium_description">Task card với avatar và chi tiết</string>
+    
+    <!-- Widget labels -->
+    <string name="widget_small_label">Didya Small</string>
+    <string name="widget_medium_label">Didya</string>
+</resources>
